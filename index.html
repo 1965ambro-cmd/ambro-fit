@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12251f">
+<meta name="description" content="Diario personale di alimentazione, calorie e attività fisica.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Ambro Fit</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1714;--panel:#17231e;--panel2:#203129;--text:#f3f7f4;--muted:#a9b8af;--green:#73d6a0;--line:#30443a;--red:#ff8f86}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(145deg,#18372a,#12251f);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+h1{font-size:24px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:8px;overflow:auto;padding:10px 0 16px}
+button,.tab{border:0;border-radius:12px;padding:11px 14px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}
+.tab[aria-selected=true],.primary{background:var(--green);color:#092016;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:14px;padding:12px}.stat small,.muted{color:var(--muted)}
+.big{font-size:26px;font-weight:750;display:block;margin-top:3px}
+.macro{margin:12px 0}.macrohead{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.track{height:8px;border-radius:9px;background:#34443c;overflow:hidden}.fill{height:100%;background:var(--green);border-radius:9px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#101b16;color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button.full{width:100%;margin-top:12px}.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item small{display:block;color:var(--muted);margin-top:3px}.delete{background:transparent;color:var(--red);padding:4px 8px}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}.pill{display:inline-block;background:var(--panel2);border-radius:20px;padding:4px 9px;font-size:12px;color:var(--muted)}
+.photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.photo-actions button{margin:0}.food-estimate{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#101b16}.food-estimate .row3{margin-top:5px}.food-estimate input{padding:9px;font-size:14px}.food-estimate .name-input{margin-top:5px}.photo-status{margin-top:10px;white-space:pre-wrap}.food-estimate small{color:var(--muted)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#101b16;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>AMBRO FIT</h1><p>Il tuo diario alimentare e di allenamento</p></header>
+<main>
+<nav class="tabs" aria-label="Sezioni">
+<button class="tab" data-tab="oggi" aria-selected="true">Oggi</button>
+<button class="tab" data-tab="alimenti" aria-selected="false">Alimenti</button>
+<button class="tab" data-tab="attivita" aria-selected="false">Attività</button>
+<button class="tab" data-tab="peso" aria-selected="false">Peso</button>
+</nav>
+
+<section id="oggi">
+<div class="card">
+<h2>Riepilogo giornaliero</h2>
+<div class="grid">
+<div class="stat"><small>Calorie</small><span class="big" id="kcalTotal">0</span><small>kcal assunte</small></div>
+<div class="stat"><small>Obiettivo calorie</small><span class="big" id="kcalGoal">2000</span><small>kcal al giorno</small></div>
+<div class="stat"><small>Alimenti</small><span class="big" id="foodCount">0</span><small>registrati</small></div>
+<div class="stat"><small>Attività</small><span class="big" id="activityCount">0</span><small>sessioni oggi</small></div>
+</div>
+<div id="macroBars"></div>
+<p class="hint">I valori sono stime basate sui dati che inserisci. Per alimenti confezionati, privilegia l'etichetta nutrizionale.</p>
+</div>
+<div class="card">
+<h2>Diario di oggi</h2>
+<div id="todayList"><p class="muted">Nessun alimento registrato.</p></div>
+</div>
+<div class="card">
+<h2>Aggiungi alimento</h2>
+<form id="foodForm">
+<label for="foodName">Alimento / piatto</label><input id="foodName" required placeholder="Es. yogurt greco, pasta al pomodoro">
+<div class="row">
+<div><label for="meal">Pasto</label><select id="meal"><option>Colazione</option><option>Pranzo</option><option>Cena</option><option>Spuntino</option></select></div>
+<div><label for="grams">Quantità (g)</label><input id="grams" type="number" min="0" step="1" value="100"></div>
+</div>
+<div class="row">
+<div><label for="kcal">Calorie (kcal)</label><input id="kcal" type="number" min="0" step="0.1" required></div>
+<div><label for="protein">Proteine (g)</label><input id="protein" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<div class="row">
+<div><label for="carbs">Carboidrati (g)</label><input id="carbs" type="number" min="0" step="0.1" value="0"></div>
+<div><label for="fat">Grassi (g)</label><input id="fat" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<div class="row">
+<div><label for="sugar">Zuccheri (g)</label><input id="sugar" type="number" min="0" step="0.1" value="0"></div>
+<div><label for="fiber">Fibre (g)</label><input id="fiber" type="number" min="0" step="0.1" value="0"></div>
+</div>
+<button class="primary full" type="submit">+ Aggiungi al diario</button>
+</form>
+</div>
+<div class="card">
+<h2>Analizza il pasto con una foto</h2>
+<label for="mealPhoto">Scatta una foto o scegli un'immagine</label><input id="mealPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+<div id="photoPreview" class="hint"></div>
+<button id="analyzePhoto" class="primary full" type="button" disabled>Analizza il piatto</button>
+<div id="photoStatus" class="hint photo-status" aria-live="polite">Scegli una foto per iniziare. L'analisi usa Gemini e richiede una connessione internet.</div>
+<div id="photoResults" class="hidden"></div>
+<p class="hint">Le quantità e i valori nutrizionali sono stime visive: controllali e correggili prima di aggiungerli al diario. Evita di fotografare persone o documenti.</p>
+</div>
+</section>
+
+<section id="alimenti" class="hidden">
+<div class="card"><h2>Storico alimentare</h2><label for="historyDate">Scegli una data</label><input id="historyDate" type="date"><div id="historyList"></div></div>
+<div class="card"><h2>Obiettivi giornalieri</h2><p class="hint">Puoi modificare gli obiettivi indicativi. Non sono prescrizioni dietetiche.</p>
+<label>Calorie (kcal)</label><input id="goalKcal" type="number" min="1" value="2000">
+<div class="row"><div><label>Proteine (g)</label><input id="goalProtein" type="number" min="1" value="125"></div><div><label>Carboidrati (g)</label><input id="goalCarbs" type="number" min="1" value="220"></div></div>
+<div class="row"><div><label>Grassi (g)</label><input id="goalFat" type="number" min="1" value="70"></div><div><label>Zuccheri (g)</label><input id="goalSugar" type="number" min="1" value="50"></div></div>
+<button id="saveGoals" class="primary full">Salva obiettivi</button></div>
+</section>
+
+<section id="attivita" class="hidden">
+<div class="card"><h2>Registra allenamento</h2>
+<form id="activityForm">
+<label>Attività</label><select id="activityType"><option>Camminata</option><option>Corsa</option><option>Nuoto</option><option>Pesi</option><option>Bicicletta</option><option>Altro</option></select>
+<div class="row"><div><label>Durata (minuti)</label><input id="duration" type="number" min="1" required></div><div><label>Calorie consumate (stima)</label><input id="burned" type="number" min="0" value="0"></div></div>
+<label>Note</label><input id="activityNote" placeholder="Distanza, sensazioni, esercizi...">
+<button class="primary full">Aggiungi attività</button>
+</form></div>
+<div class="card"><h2>Attività di oggi</h2><div id="activityList"><p class="muted">Nessuna attività registrata.</p></div></div>
+</section>
+
+<section id="peso" class="hidden">
+<div class="card"><h2>Registra il peso</h2><form id="weightForm"><label>Peso (kg)</label><input id="weightValue" type="number" min="1" max="300" step="0.1" value="71.4" required><button class="primary full">Registra peso</button></form></div>
+<div class="card"><h2>Storico peso</h2><div id="weightList"><p class="muted">Nessuna misurazione ancora.</p></div></div>
+</section>
+</main>
+<footer>I dati restano memorizzati su questo dispositivo. Fai periodicamente un backup.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const load=()=>{try{return JSON.parse(localStorage.getItem('myfitness-v1'))||{foods:[],activities:[],weights:[],goals:{kcal:2000,protein:125,carbs:220,fat:70,sugar:50}}}catch{return {foods:[],activities:[],weights:[],goals:{kcal:2000,protein:125,carbs:220,fat:70,sugar:50}}}};
+let db=load();const save=()=>localStorage.setItem('myfitness-v1',JSON.stringify(db));
+const num=id=>Number($(id).value)||0;
+const fmt=n=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:1});
+function sum(items){return items.reduce((a,x)=>{for(const k of ['kcal','protein','carbs','fat','sugar','fiber','grams'])a[k]=(a[k]||0)+(Number(x[k])||0);return a},{})}
+function todayFoods(){return db.foods.filter(x=>x.date===today())}
+function render(){
+ const foods=todayFoods(),s=sum(foods),acts=db.activities.filter(x=>x.date===today());
+ $('kcalTotal').textContent=fmt(s.kcal);$('kcalGoal').textContent=fmt(db.goals.kcal);$('foodCount').textContent=foods.length;$('activityCount').textContent=acts.length;
+ const metrics=[['Proteine',s.protein,db.goals.protein],['Carboidrati',s.carbs,db.goals.carbs],['Grassi',s.fat,db.goals.fat],['Zuccheri',s.sugar,db.goals.sugar],['Fibre',s.fiber,30]];
+ $('macroBars').innerHTML=metrics.map(([n,v,g])=>`<div class="macro"><div class="macrohead"><b>${n}</b><span>${fmt(v)} / ${fmt(g)} g</span></div><div class="track"><div class="fill" style="width:${Math.min(100,g?100*v/g:0)}%"></div></div></div>`).join('');
+ $('todayList').innerHTML=foods.length?foods.map(foodRow).join(''):'<p class="muted">Nessun alimento registrato.</p>';
+ $('activityList').innerHTML=acts.length?acts.map((x,i)=>`<div class="item"><div><b>${esc(x.type)}</b><small>${x.duration} min · ${fmt(x.burned)} kcal · ${esc(x.note||'')}</small></div><button class="delete" onclick="deleteActivity('${x.id}')">Elimina</button></div>`).join(''):'<p class="muted">Nessuna attività registrata.</p>';
+ $('weightList').innerHTML=db.weights.length?[...db.weights].reverse().map(x=>`<div class="item"><div><b>${fmt(x.value)} kg</b><small>${x.date}</small></div></div>`).join(''):'<p class="muted">Nessuna misurazione ancora.</p>';
+ renderHistory();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function foodRow(x){return `<div class="item"><div><b>${esc(x.name)}</b><small>${esc(x.meal)} · ${fmt(x.grams)} g · ${fmt(x.kcal)} kcal<br>P ${fmt(x.protein)} · C ${fmt(x.carbs)} · G ${fmt(x.fat)} · Z ${fmt(x.sugar)} g</small></div><button class="delete" onclick="deleteFood('${x.id}')">Elimina</button></div>`}
+window.deleteFood=id=>{db.foods=db.foods.filter(x=>x.id!==id);save();render()};
+window.deleteActivity=id=>{db.activities=db.activities.filter(x=>x.id!==id);save();render()};
+$('foodForm').addEventListener('submit',e=>{e.preventDefault();db.foods.push({id:crypto.randomUUID(),date:today(),name:$('foodName').value,meal:$('meal').value,grams:num('grams'),kcal:num('kcal'),protein:num('protein'),carbs:num('carbs'),fat:num('fat'),sugar:num('sugar'),fiber:0});save();e.target.reset();$('grams').value=100;$('protein').value=$('carbs').value=$('fat').value=$('sugar').value=0;render()});
+$('activityForm').addEventListener('submit',e=>{e.preventDefault();db.activities.push({id:crypto.randomUUID(),date:today(),type:$('activityType').value,duration:num('duration'),burned:num('burned'),note:$('activityNote').value});save();e.target.reset();$('burned').value=0;render()});
+$('weightForm').addEventListener('submit',e=>{e.preventDefault();db.weights.push({date:today(),value:num('weightValue')});save();render()});
+$('saveGoals').onclick=()=>{db.goals={kcal:num('goalKcal'),protein:num('goalProtein'),carbs:num('goalCarbs'),fat:num('goalFat'),sugar:num('goalSugar')};save();render();alert('Obiettivi salvati')};
+$('historyDate').value=today();$('historyDate').onchange=renderHistory;
+function renderHistory(){const d=$('historyDate').value||today(),xs=db.foods.filter(x=>x.date===d),s=sum(xs);$('historyList').innerHTML=`<p><b>${d}</b> · ${fmt(s.kcal)} kcal</p>`+(xs.length?xs.map(foodRow).join(''):'<p class="muted">Nessun alimento per questa data.</p>')}
+let selectedMealPhoto=null, analyzedFoods=[];
+$('mealPhoto').onchange=e=>{const f=e.target.files[0];selectedMealPhoto=f||null;$('photoResults').classList.add('hidden');$('photoResults').innerHTML='';$('photoStatus').textContent=f?'Foto pronta. Premi “Analizza il piatto”.':'Scegli una foto per iniziare.';$('analyzePhoto').disabled=!f;if(!f){$('photoPreview').innerHTML='';return;}const url=URL.createObjectURL(f);$('photoPreview').innerHTML=`<img src="${url}" alt="Anteprima del pasto" style="max-width:100%;max-height:220px;border-radius:12px;margin-top:10px"><p>${esc(f.name)} · ${(f.size/1024/1024).toFixed(1)} MB</p>`};
+async function compressedImage(file){
+ const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Non riesco a leggere la foto.'));r.readAsDataURL(file)});
+ const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('Immagine non valida.'));i.src=dataUrl});
+ const scale=Math.min(1,1600/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));if(!blob)throw new Error('Non riesco a preparare la foto.');
+ const b64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(new Error('Errore nella preparazione della foto.'));r.readAsDataURL(blob)});
+ return {mimeType:'image/jpeg',imageBase64:b64};
+}
+$('analyzePhoto').onclick=async()=>{
+ if(!selectedMealPhoto)return;$('analyzePhoto').disabled=true;$('photoStatus').textContent='Sto analizzando la foto… attendi qualche secondo.';$('photoResults').classList.add('hidden');
+ try{const image=await compressedImage(selectedMealPhoto);const response=await fetch('/.netlify/functions/analyze-meal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(image)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Analisi non riuscita.');analyzedFoods=result.foods||[];if(!analyzedFoods.length)throw new Error('Non ho riconosciuto alimenti con sufficiente sicurezza. Prova con una foto più ravvicinata e luminosa.');renderPhotoResults(result.generalNote||'');$('photoStatus').textContent='Controlla le stime qui sotto: puoi modificare ogni valore prima di registrarlo.';$('photoResults').classList.remove('hidden');}
+ catch(err){$('photoStatus').textContent='Attenzione: '+(err.message||'Errore durante l’analisi.');}
+ finally{$('analyzePhoto').disabled=!selectedMealPhoto;}
+};
+function renderPhotoResults(generalNote){
+ const root=$('photoResults');root.innerHTML='';if(generalNote){const note=document.createElement('p');note.className='hint';note.textContent=generalNote;root.appendChild(note)}
+ analyzedFoods.forEach((f,i)=>{const card=document.createElement('div');card.className='food-estimate';card.innerHTML=`<b>Alimento ${i+1}</b><input class="name-input" data-i="${i}" data-k="name" aria-label="Nome alimento" value="${esc(f.name)}"><div class="row"><div><label>Quantità (g)</label><input type="number" min="0" step="1" data-i="${i}" data-k="grams" value="${f.grams}"></div><div><label>Calorie (kcal)</label><input type="number" min="0" step="0.1" data-i="${i}" data-k="kcal" value="${f.kcal}"></div></div><div class="row3"><div><label>Proteine</label><input type="number" min="0" step="0.1" data-i="${i}" data-k="protein" value="${f.protein}"></div><div><label>Carboidrati</label><input type="number" min="0" step="0.1" data-i="${i}" data-k="carbs" value="${f.carbs}"></div><div><label>Grassi</label><input type="number" min="0" step="0.1" data-i="${i}" data-k="fat" value="${f.fat}"></div></div><div class="row"><div><label>Zuccheri</label><input type="number" min="0" step="0.1" data-i="${i}" data-k="sugar" value="${f.sugar}"></div><div><label>Fibre</label><input type="number" min="0" step="0.1" data-i="${i}" data-k="fiber" value="${f.fiber}"></div></div><small>${esc(f.note||'')}</small>`;root.appendChild(card)});
+ const meal=document.createElement('div');meal.innerHTML='<label for="photoMeal">Registra come</label><select id="photoMeal"><option>Colazione</option><option selected>Pranzo</option><option>Cena</option><option>Spuntino</option></select><button id="addPhotoFoods" class="primary full" type="button">Conferma e aggiungi al diario</button>';root.appendChild(meal);
+ root.querySelectorAll('input[data-i]').forEach(input=>input.addEventListener('change',()=>{const i=Number(input.dataset.i),k=input.dataset.k;analyzedFoods[i][k]=k==='name'?input.value:Math.max(0,Number(input.value)||0)}));
+ $('addPhotoFoods').onclick=()=>{root.querySelectorAll('input[data-i]').forEach(input=>{const i=Number(input.dataset.i),k=input.dataset.k;analyzedFoods[i][k]=k==='name'?input.value:Math.max(0,Number(input.value)||0)});const mealType=$('photoMeal').value;analyzedFoods.forEach(f=>db.foods.push({id:crypto.randomUUID(),date:today(),name:f.name,meal:mealType,grams:f.grams,kcal:f.kcal,protein:f.protein,carbs:f.carbs,fat:f.fat,sugar:f.sugar,fiber:f.fiber}));save();render();root.classList.add('hidden');root.innerHTML='';$('photoStatus').textContent='Alimenti aggiunti al diario. Puoi controllarli nella sezione “Diario di oggi”.';};
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));});
+$('goalKcal').value=db.goals.kcal;$('goalProtein').value=db.goals.protein;$('goalCarbs').value=db.goals.carbs;$('goalFat').value=db.goals.fat;$('goalSugar').value=db.goals.sugar;
+render();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
