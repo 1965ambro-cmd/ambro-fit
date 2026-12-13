@@ -9,7 +9,7 @@
   "theme_color": "#12251f",
   "icons": [
     {
-      "src": "/ambro-fit-icon.png",
+      "src": "/ambro-fit-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
