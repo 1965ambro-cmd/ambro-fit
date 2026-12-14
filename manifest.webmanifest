@@ -1,24 +1,16 @@
 {
   "name": "Ambro Fit",
   "short_name": "Ambro Fit",
-  "description": "Il tuo diario alimentare e di allenamento",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
   "background_color": "#0e1714",
   "theme_color": "#12251f",
   "icons": [
     {
-      "src": "/ambro-fit-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/ambro-fit-icon.png",
+      "src": "ambro-fit-icon.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
