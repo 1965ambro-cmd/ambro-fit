@@ -200,7 +200,7 @@ async function pushToCloud(){
   try{
     const res=await fetch(SUPABASE_URL+'/rest/v1/ambro_fit_data',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:RECORD_ID,data:db,updated_at:new Date().toISOString()})});
     if(!res.ok)throw new Error('HTTP '+res.status);setSyncBadge('ok','Cloud sincronizzato');
-  }catch(e){console.error(e);setSyncBadge('err','Offline (salvato locale)')}
+  }catch(e){console.error(e);setSyncBadge('err','Err: '+e.message)}
 }
 async function pullFromCloud(){
   setSyncBadge('syncing','Caricamento cloud...');
@@ -214,7 +214,7 @@ async function pullFromCloud(){
       else if(db.foods.length||db.activities.length||db.measures.length){await pushToCloud()}
     }else if(db.foods.length||db.activities.length||db.measures.length){await pushToCloud()}
     setSyncBadge('ok','Cloud sincronizzato');
-  }catch(e){console.error(e);setSyncBadge('err','Offline (dati locali)')}
+  }catch(e){console.error(e);setSyncBadge('err','Err: '+e.message)}
 }
 const num=id=>Number($(id).value)||0,optNum=id=>$(id).value===''?null:Number($(id).value),fmt=n=>Number(n||0).toLocaleString('it-IT',{maximumFractionDigits:1});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -314,6 +314,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
 </script>
 </body>
 </html>
+
 
 
 
