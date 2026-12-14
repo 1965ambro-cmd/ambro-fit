@@ -1,4 +1,4 @@
-﻿<!doctype html>
+﻿﻿<!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -37,7 +37,9 @@ button.full{width:100%;margin-top:12px}.item{display:flex;justify-content:space-
 footer{position:fixed;bottom:0;left:0;right:0;background:#101b16;border-top:1px solid var(--line);padding:9px 16px calc(9px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px;z-index:10}
 @media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); async function pushToCloud(){ setSyncBadge('syncing','Salvataggio...'); const {error} = await sb.from('ambro_fit_data').upsert({id:RECORD_ID, data:db, updated_at:new Date().toISOString()}); if(error){setSyncBadge('err','Err: '+error.message)}else{setSyncBadge('ok','Cloud sincronizzato')} } async function pullFromCloud(){ setSyncBadge('syncing','Caricamento...'); const {data,error} = await sb.from('ambro_fit_data').select('data').eq('id',RECORD_ID).maybeSingle(); if(error){setSyncBadge('err','Err: '+error.message);return} if(data&&data.data){const cDb={...defaultData(),...data.data}; if((cDb.updatedAt||0)>=(db.updatedAt||0)){db=cDb;localStorage.setItem('ambrofit-v2',JSON.stringify(db));syncGoalInputs();render()}else if(db.foods.length||db.activities.length||db.measures.length){await pushToCloud()}}else if(db.foods.length||db.activities.length||db.measures.length){await pushToCloud()} setSyncBadge('ok','Cloud sincronizzato') } pullFromCloud();
+</script></head>
 <body>
 <header><div><h1>AMBRO FIT</h1><p>Diario alimentare, allenamento e misure</p></div><div id="syncStatus" class="sync-badge">Cloud attivo</div></header>
 <main>
@@ -311,9 +313,12 @@ function renderPhotoResults(noteTxt){
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab))});
 $('activityDate').value=selectedDate;$('measureDate').value=selectedDate;syncGoalInputs();render();pullFromCloud();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); async function pushToCloud(){ setSyncBadge('syncing','Salvataggio...'); const {error} = await sb.from('ambro_fit_data').upsert({id:RECORD_ID, data:db, updated_at:new Date().toISOString()}); if(error){setSyncBadge('err','Err: '+error.message)}else{setSyncBadge('ok','Cloud sincronizzato')} } async function pullFromCloud(){ setSyncBadge('syncing','Caricamento...'); const {data,error} = await sb.from('ambro_fit_data').select('data').eq('id',RECORD_ID).maybeSingle(); if(error){setSyncBadge('err','Err: '+error.message);return} if(data&&data.data){const cDb={...defaultData(),...data.data}; if((cDb.updatedAt||0)>=(db.updatedAt||0)){db=cDb;localStorage.setItem('ambrofit-v2',JSON.stringify(db));syncGoalInputs();render()}else if(db.foods.length||db.activities.length||db.measures.length){await pushToCloud()}}else if(db.foods.length||db.activities.length||db.measures.length){await pushToCloud()} setSyncBadge('ok','Cloud sincronizzato') } pullFromCloud();
 </script>
 </body>
 </html>
+
 
 
 
