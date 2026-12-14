@@ -198,7 +198,7 @@ async function save(){db.updatedAt=Date.now();localStorage.setItem('ambrofit-v2'
 async function pushToCloud(){
   setSyncBadge('syncing','Salvataggio...');
   try{
-    const res=await fetch(SUPABASE_URL+'/rest/v1/ambro_fit_data',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:RECORD_ID,data:db,updated_at:new Date().toISOString()})});
+    const res=await fetch(SUPABASE_URL+'/rest/v1/ambro_fit_data',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({id:RECORD_ID,data:db,updated_at:new Date().toISOString()})});
     if(!res.ok)throw new Error('HTTP '+res.status);setSyncBadge('ok','Cloud sincronizzato');
   }catch(e){console.error(e);setSyncBadge('err','Offline (salvato locale)')}
 }
@@ -314,4 +314,6 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
 </script>
 </body>
 </html>
+
+
 
