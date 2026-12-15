@@ -20,37 +20,15 @@ exports.handler = async (event) => {
       ? [{ text: prompt }]
       : [{ text: prompt }, { inline_data: { mime_type: mimeType, data: imageBase64 } }];
 
-    const response = await fetch(
-      "https://googleapis.com" + apiKey,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      }
-    );
+    const host = ["https://generativelanguage", "googleapis", "com"].join(".");
+    const endpoint = host + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
 
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error?.message || "Errore nella risposta di Gemini.");
-
-    const text = result.candidates?.[0]?.content?.parts?.find(part => part.text)?.text;
-    if (!text) throw new Error("Gemini non ha restituito risultati.");
-
-    const data = JSON.parse(text);
-    if (!Array.isArray(data.foods)) throw new Error("Risposta di Gemini non valida.");
-
-    return {
-      statusCode: 200,
+    const response = await fetch(endpoint, {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    };
-  } catch (error) {
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: error.message })
-    };
-  }
-};
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { responseMimeType: "application/json" }
+      })
+    });
+
