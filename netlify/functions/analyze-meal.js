@@ -21,7 +21,7 @@ exports.handler = async (event) => {
       : [{ text: prompt }, { inline_data: { mime_type: mimeType, data: imageBase64 } }];
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey,
+      "https://googleapis.com" + apiKey,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
